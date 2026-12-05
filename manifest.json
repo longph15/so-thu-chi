@@ -1,0 +1,36 @@
+{
+  "name": "Sổ Thu Chi Nhanh",
+  "short_name": "Thu Chi",
+  "description": "Ghi chú thu nhập và chi tiêu hàng ngày siêu tốc ngay sau khi giao dịch",
+  "start_url": "./index.html?mode=quick",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ghi Chi Tiêu",
+      "short_name": "Chi nhanh",
+      "description": "Mở ngay màn hình nhập khoản chi",
+      "url": "./index.html?type=expense",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Ghi Thu Nhập",
+      "short_name": "Thu nhanh",
+      "description": "Mở ngay màn hình nhập khoản thu",
+      "url": "./index.html?type=income",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    }
+  ]
+}
