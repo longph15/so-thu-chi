@@ -1,14 +1,14 @@
 {
-  "name": "Sổ Thu Chi Nhanh",
-  "short_name": "Thu Chi",
-  "description": "Ghi chú thu nhập và chi tiêu hàng ngày siêu tốc ngay sau khi giao dịch",
+  "name": "Quick Ledger",
+  "short_name": "Ledger",
+  "description": "Fast daily income & expense tracker right after every transaction",
   "start_url": "./index.html?mode=quick",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#000000",
   "theme_color": "#000000",
-  "lang": "vi",
+  "lang": "en",
   "icons": [
     {
       "src": "./icon.svg",
@@ -19,16 +19,16 @@
   ],
   "shortcuts": [
     {
-      "name": "Ghi Chi Tiêu",
-      "short_name": "Chi nhanh",
-      "description": "Mở ngay màn hình nhập khoản chi",
+      "name": "Quick Expense",
+      "short_name": "Expense",
+      "description": "Open expense entry immediately",
       "url": "./index.html?type=expense",
       "icons": [{ "src": "./icon.svg", "sizes": "any" }]
     },
     {
-      "name": "Ghi Thu Nhập",
-      "short_name": "Thu nhanh",
-      "description": "Mở ngay màn hình nhập khoản thu",
+      "name": "Quick Income",
+      "short_name": "Income",
+      "description": "Open income entry immediately",
       "url": "./index.html?type=income",
       "icons": [{ "src": "./icon.svg", "sizes": "any" }]
     }

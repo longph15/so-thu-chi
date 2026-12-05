@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Thu Chi" />
-  <title>Sổ Thu Chi Nhanh</title>
+  <meta name="apple-mobile-web-app-title" content="Ledger" />
+  <title>Quick Ledger</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -17,14 +17,14 @@
   <div class="app-shell">
     <!-- Top Header & Navigation -->
     <header class="top-bar">
-      <div class="today-pill" id="todayPill" title="Tổng thu chi hôm nay">
-        <span class="pill-label">Hôm nay</span>
+      <div class="today-pill" id="todayPill" title="Today's net cashflow">
+        <span class="pill-label">Today</span>
         <span class="pill-value" id="todayNet">0 đ</span>
       </div>
       <nav class="tab-nav" role="tablist">
-        <button class="tab-btn active" data-tab="quick" role="tab" aria-selected="true">Nhập</button>
-        <button class="tab-btn" data-tab="history" role="tab" aria-selected="false">Lịch sử</button>
-        <button class="tab-btn" data-tab="stats" role="tab" aria-selected="false">Thống kê</button>
+        <button class="tab-btn active" data-tab="quick" role="tab" aria-selected="true">Entry</button>
+        <button class="tab-btn" data-tab="history" role="tab" aria-selected="false">History</button>
+        <button class="tab-btn" data-tab="stats" role="tab" aria-selected="false">Stats</button>
       </nav>
     </header>
 
@@ -32,13 +32,13 @@
     <main class="view active" id="view-quick">
       <!-- Type Switcher + Date Picker -->
       <div class="entry-top-row">
-        <div class="type-toggle" role="group" aria-label="Loại giao dịch">
-          <button class="type-btn active" data-type="expense" id="btnTypeExpense">− Chi</button>
-          <button class="type-btn" data-type="income" id="btnTypeIncome">+ Thu</button>
-          <button class="type-btn" data-type="transfer" id="btnTypeTransfer">⇄ Chuyển</button>
+        <div class="type-toggle" role="group" aria-label="Transaction type">
+          <button class="type-btn active" data-type="expense" id="btnTypeExpense">− Expense</button>
+          <button class="type-btn" data-type="income" id="btnTypeIncome">+ Income</button>
+          <button class="type-btn" data-type="transfer" id="btnTypeTransfer">⇄ Transfer</button>
         </div>
-        <label class="date-pill" title="Chọn ngày giao dịch">
-          <input type="date" id="txDateInput" class="date-input" aria-label="Ngày giao dịch" />
+        <label class="date-pill" title="Select transaction date">
+          <input type="date" id="txDateInput" class="date-input" aria-label="Transaction date" />
         </label>
       </div>
 
@@ -59,25 +59,25 @@
         </div>
       </div>
 
-      <!-- Funding Source Strip (for Chi / Thu) -->
+      <!-- Funding Source Strip (for Expense / Income) -->
       <div class="source-strip-wrap" id="sourceStripWrap">
-        <span class="strip-label">Nguồn</span>
-        <div class="source-strip" id="sourceStrip" aria-label="Nguồn tiền"></div>
+        <span class="strip-label">Source</span>
+        <div class="source-strip" id="sourceStrip" aria-label="Funding source"></div>
       </div>
 
-      <!-- Categories (for Chi / Thu) -->
-      <div class="category-strip" id="categoryStrip" aria-label="Danh mục"></div>
+      <!-- Categories (for Expense / Income) -->
+      <div class="category-strip" id="categoryStrip" aria-label="Categories"></div>
 
-      <!-- Transfer Panel (for Chuyển tiền chéo) -->
+      <!-- Transfer Panel (for Cross-Transfer) -->
       <div class="transfer-panel hidden" id="transferPanel">
         <div class="transfer-col">
-          <span class="transfer-label">Từ nguồn</span>
-          <select id="fromSourceSelect" class="transfer-select" aria-label="Từ nguồn tiền"></select>
+          <span class="transfer-label">From</span>
+          <select id="fromSourceSelect" class="transfer-select" aria-label="From source"></select>
         </div>
-        <button class="swap-btn" id="swapSourceBtn" type="button" title="Đổi chiều">⇄</button>
+        <button class="swap-btn" id="swapSourceBtn" type="button" title="Swap sources">⇄</button>
         <div class="transfer-col">
-          <span class="transfer-label">Đến nguồn</span>
-          <select id="toSourceSelect" class="transfer-select" aria-label="Đến nguồn tiền"></select>
+          <span class="transfer-label">To</span>
+          <select id="toSourceSelect" class="transfer-select" aria-label="To source"></select>
         </div>
       </div>
 
@@ -87,11 +87,11 @@
           type="text"
           id="noteInput"
           class="note-input"
-          placeholder="Ghi chú nhanh (tuỳ chọn)..."
+          placeholder="Quick note (optional)..."
           maxlength="80"
           enterkeyhint="done"
         />
-        <button class="clear-note-btn hidden" id="clearNoteBtn" type="button" aria-label="Xoá ghi chú">✕</button>
+        <button class="clear-note-btn hidden" id="clearNoteBtn" type="button" aria-label="Clear note">✕</button>
       </div>
 
       <!-- Custom Thumb Numpad -->
@@ -107,12 +107,12 @@
         <button class="num-key" data-key="9" type="button">9</button>
         <button class="num-key num-zero3" data-key="000" type="button">000</button>
         <button class="num-key" data-key="0" type="button">0</button>
-        <button class="num-key num-del" data-key="del" type="button" aria-label="Xoá số">⌫</button>
+        <button class="num-key num-del" data-key="del" type="button" aria-label="Delete digit">⌫</button>
       </div>
 
       <!-- Save Action -->
       <button class="save-btn" id="saveBtn" disabled type="button">
-        Lưu giao dịch
+        Save transaction
       </button>
     </main>
 
@@ -120,16 +120,16 @@
     <section class="view" id="view-history">
       <div class="history-controls">
         <div class="history-search-row">
-          <input type="search" id="searchInput" class="search-input" placeholder="Tìm ghi chú, danh mục, nguồn..." />
-          <select id="historySourceFilter" class="source-filter-select" aria-label="Lọc theo nguồn tiền">
-            <option value="all">Mọi nguồn</option>
+          <input type="search" id="searchInput" class="search-input" placeholder="Search note, category, source..." />
+          <select id="historySourceFilter" class="source-filter-select" aria-label="Filter by source">
+            <option value="all">All sources</option>
           </select>
         </div>
         <div class="filter-pills">
-          <button class="filter-pill active" data-filter="all" type="button">Tất cả</button>
-          <button class="filter-pill" data-filter="expense" type="button">Chi</button>
-          <button class="filter-pill" data-filter="income" type="button">Thu</button>
-          <button class="filter-pill" data-filter="transfer" type="button">Chuyển</button>
+          <button class="filter-pill active" data-filter="all" type="button">All</button>
+          <button class="filter-pill" data-filter="expense" type="button">Expense</button>
+          <button class="filter-pill" data-filter="income" type="button">Income</button>
+          <button class="filter-pill" data-filter="transfer" type="button">Transfer</button>
         </div>
       </div>
       <div class="history-list" id="historyList"></div>
@@ -138,22 +138,22 @@
     <!-- TAB 3: STATS & SETTINGS -->
     <section class="view" id="view-stats">
       <div class="month-header">
-        <button class="month-nav" id="prevMonthBtn" type="button" aria-label="Tháng trước">‹</button>
-        <h2 class="month-title" id="monthTitle">Tháng này</h2>
-        <button class="month-nav" id="nextMonthBtn" type="button" aria-label="Tháng sau">›</button>
+        <button class="month-nav" id="prevMonthBtn" type="button" aria-label="Previous month">‹</button>
+        <h2 class="month-title" id="monthTitle">This Month</h2>
+        <button class="month-nav" id="nextMonthBtn" type="button" aria-label="Next month">›</button>
       </div>
 
       <div class="summary-grid">
         <div class="summary-card">
-          <span class="card-label">Tổng thu</span>
+          <span class="card-label">Income</span>
           <strong class="card-val" id="statIncome">0 đ</strong>
         </div>
         <div class="summary-card">
-          <span class="card-label">Tổng chi</span>
+          <span class="card-label">Expense</span>
           <strong class="card-val" id="statExpense">0 đ</strong>
         </div>
         <div class="summary-card">
-          <span class="card-label">Chênh lệch</span>
+          <span class="card-label">Net</span>
           <strong class="card-val" id="statBalance">0 đ</strong>
         </div>
       </div>
@@ -161,31 +161,31 @@
       <!-- Account / Source Balances -->
       <div class="breakdown-card">
         <div class="card-header-row">
-          <h3>Nguồn tiền &amp; Số dư</h3>
+          <h3>Accounts &amp; Balances</h3>
           <span class="muted-sub" id="totalAssetsLabel">0 đ</span>
         </div>
         <div id="sourceBalancesList" class="source-balances-list"></div>
         <form class="add-source-row" id="addSourceForm">
-          <input type="text" id="newSourceInput" class="add-source-input" placeholder="Thêm bank / ví (VD: MB, ACB...)" maxlength="24" />
-          <button type="submit" class="sec-btn add-source-btn">+ Thêm</button>
+          <input type="text" id="newSourceInput" class="add-source-input" placeholder="Add bank / wallet (e.g. MB, ACB...)" maxlength="24" />
+          <button type="submit" class="sec-btn add-source-btn">+ Add</button>
         </form>
       </div>
 
       <div class="breakdown-card">
-        <h3>Chi tiêu theo danh mục</h3>
+        <h3>Spending by Category</h3>
         <div id="categoryBreakdown" class="breakdown-list"></div>
       </div>
 
       <div class="settings-card">
-        <h3>Mở nhanh &amp; Dữ liệu</h3>
+        <h3>Quick Access &amp; Data</h3>
         <p class="hint-text">
-          <strong>Mở 1 chạm:</strong> Safari (iPhone) chọn <em>Chia sẻ → Thêm vào MH chính</em>. Chrome (Android) chọn <em>⋮ → Cài đặt ứng dụng</em>.
+          <strong>1-tap open:</strong> Safari (iPhone) tap <em>Share → Add to Home Screen</em>. Chrome (Android) tap <em>⋮ → Install app</em>.
         </p>
         <div class="action-row">
-          <button class="sec-btn" id="exportCsvBtn" type="button">Xuất CSV</button>
-          <button class="sec-btn" id="exportJsonBtn" type="button">Sao lưu JSON</button>
+          <button class="sec-btn" id="exportCsvBtn" type="button">Export CSV</button>
+          <button class="sec-btn" id="exportJsonBtn" type="button">Backup JSON</button>
           <label class="sec-btn file-label">
-            Khôi phục
+            Restore
             <input type="file" id="importJsonInput" accept="application/json" hidden />
           </label>
         </div>
@@ -195,8 +195,8 @@
 
   <!-- Toast with Undo -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite">
-    <span id="toastMsg">Đã lưu</span>
-    <button class="toast-undo hidden" id="toastUndoBtn" type="button">Hoàn tác</button>
+    <span id="toastMsg">Saved</span>
+    <button class="toast-undo hidden" id="toastUndoBtn" type="button">Undo</button>
   </div>
 
   <script src="./app.js"></script>

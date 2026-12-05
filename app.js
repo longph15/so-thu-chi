@@ -3,7 +3,7 @@ const SOURCES_KEY = 'quick_expense_sources_v1';
 const LAST_SOURCE_KEY = 'quick_expense_last_source_v1';
 
 const DEFAULT_SOURCES = [
-  { id: 'cash', name: 'Tiền mặt' },
+  { id: 'cash', name: 'Cash' },
   { id: 'vcb', name: 'VCB' },
   { id: 'bidv', name: 'BIDV' },
   { id: 'sacombank', name: 'Sacombank' },
@@ -14,24 +14,24 @@ const DEFAULT_SOURCES = [
 
 const CATEGORIES = {
   expense: [
-    { id: 'food', name: 'Ăn uống', icon: '🍜' },
-    { id: 'coffee', name: 'Cà phê', icon: '☕' },
-    { id: 'transport', name: 'Di chuyển', icon: '🛵' },
-    { id: 'shopping', name: 'Mua sắm', icon: '🛒' },
-    { id: 'bills', name: 'Hóa đơn', icon: '🧾' },
-    { id: 'fun', name: 'Giải trí', icon: '🎮' },
-    { id: 'health', name: 'Sức khỏe', icon: '💊' },
-    { id: 'other', name: 'Khác', icon: '📦' }
+    { id: 'food', name: 'Food', icon: '🍜' },
+    { id: 'coffee', name: 'Coffee', icon: '☕' },
+    { id: 'transport', name: 'Transport', icon: '🛵' },
+    { id: 'shopping', name: 'Shopping', icon: '🛒' },
+    { id: 'bills', name: 'Bills', icon: '🧾' },
+    { id: 'fun', name: 'Fun', icon: '🎮' },
+    { id: 'health', name: 'Health', icon: '💊' },
+    { id: 'other', name: 'Other', icon: '📦' }
   ],
   income: [
-    { id: 'salary', name: 'Lương', icon: '💰' },
-    { id: 'bonus', name: 'Thưởng', icon: '🎁' },
-    { id: 'freelance', name: 'Làm thêm', icon: '💼' },
-    { id: 'invest', name: 'Đầu tư', icon: '📈' },
-    { id: 'gift', name: 'Được tặng', icon: '🧧' },
-    { id: 'refund', name: 'Hoàn tiền', icon: '↩️' },
-    { id: 'sale', name: 'Bán đồ', icon: '🏷️' },
-    { id: 'other_in', name: 'Khác', icon: '📦' }
+    { id: 'salary', name: 'Salary', icon: '💰' },
+    { id: 'bonus', name: 'Bonus', icon: '🎁' },
+    { id: 'freelance', name: 'Freelance', icon: '💼' },
+    { id: 'invest', name: 'Invest', icon: '📈' },
+    { id: 'gift', name: 'Gift', icon: '🧧' },
+    { id: 'refund', name: 'Refund', icon: '↩️' },
+    { id: 'sale', name: 'Sale', icon: '🏷️' },
+    { id: 'other_in', name: 'Other', icon: '📦' }
   ]
 };
 
@@ -59,7 +59,10 @@ function loadSources() {
   try {
     const raw = localStorage.getItem(SOURCES_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
-    return Array.isArray(parsed) && parsed.length >= 2 ? parsed : [...DEFAULT_SOURCES];
+    if (Array.isArray(parsed) && parsed.length >= 2) {
+      return parsed.map(s => (s.id === 'cash' && s.name === 'Tiền mặt' ? { ...s, name: 'Cash' } : s));
+    }
+    return [...DEFAULT_SOURCES];
   } catch {
     return [...DEFAULT_SOURCES];
   }
@@ -156,20 +159,20 @@ function saveSources() {
   localStorage.setItem(SOURCES_KEY, JSON.stringify(state.sources));
 }
 
-function formatVND(num) {
-  return new Intl.NumberFormat('vi-VN').format(num);
+function formatNumber(num) {
+  return new Intl.NumberFormat('en-US').format(num);
 }
 
-function formatCompactVND(num) {
+function formatCompact(num) {
   const abs = Math.abs(num);
   const sign = num < 0 ? '−' : num > 0 ? '+' : '';
   if (abs >= 1_000_000) {
-    return `${sign}${(abs / 1_000_000).toFixed(1).replace(/\.0$/, '')}tr`;
+    return `${sign}${(abs / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
   }
   if (abs >= 1_000) {
-    return `${sign}${Math.round(abs / 1_000)}k`;
+    return `${sign}${formatNumber(Math.round(abs / 1_000))}k`;
   }
-  return `${sign}${abs}đ`;
+  return `${sign}${formatNumber(abs)} đ`;
 }
 
 function vibrate(ms = 10) {
@@ -182,7 +185,7 @@ function getCategory(type, id) {
 }
 
 function getSourceName(id) {
-  return state.sources.find(s => s.id === id)?.name || 'Tiền mặt';
+  return state.sources.find(s => s.id === id)?.name || 'Cash';
 }
 
 function escapeHtml(str) {
@@ -208,8 +211,8 @@ function setType(type) {
   els.transferPanel.classList.toggle('hidden', !isTransfer);
 
   els.noteInput.placeholder = isTransfer
-    ? 'Chi tiết chuyển tiền (VD: Nạp ví, Rút tiền...)'
-    : 'Ghi chú nhanh (tuỳ chọn)...';
+    ? 'Transfer details (e.g. Top up wallet, Withdraw...)'
+    : 'Quick note (optional)...';
 
   if (!isTransfer) renderCategories();
   updateAmountUI();
@@ -232,7 +235,7 @@ function renderSourcesUI() {
   els.toSourceSelect.value = state.toSourceId;
 
   els.historySourceFilter.innerHTML =
-    '<option value="all">Mọi nguồn</option>' + optionsHtml;
+    '<option value="all">All sources</option>' + optionsHtml;
   els.historySourceFilter.value = state.historySourceFilter;
 }
 
@@ -251,7 +254,7 @@ function renderCategories() {
 
 function updateAmountUI() {
   const val = Number(state.amountStr || '0');
-  els.amountDisplay.textContent = formatVND(val);
+  els.amountDisplay.textContent = formatNumber(val);
   const invalidTransfer = state.type === 'transfer' && state.fromSourceId === state.toSourceId;
   els.saveBtn.disabled = val <= 0 || invalidTransfer;
 }
@@ -289,7 +292,7 @@ function saveCurrentTransaction() {
 
   if (state.type === 'transfer') {
     if (state.fromSourceId === state.toSourceId) {
-      showToast('Chọn 2 nguồn tiền khác nhau');
+      showToast('Select 2 different sources');
       return;
     }
     tx = {
@@ -301,7 +304,7 @@ function saveCurrentTransaction() {
       note,
       date
     };
-    toastLabel = `Đã chuyển ${getSourceName(state.fromSourceId)} → ${getSourceName(state.toSourceId)} (${formatVND(amount)} đ)`;
+    toastLabel = `Transferred ${getSourceName(state.fromSourceId)} → ${getSourceName(state.toSourceId)} (${formatNumber(amount)} đ)`;
   } else {
     const cat = getCategory(state.type, state.categoryId);
     tx = {
@@ -314,7 +317,7 @@ function saveCurrentTransaction() {
       date
     };
     localStorage.setItem(LAST_SOURCE_KEY, state.sourceId);
-    toastLabel = `Đã lưu ${getSourceName(state.sourceId)} · ${formatVND(amount)} đ`;
+    toastLabel = `Saved ${getSourceName(state.sourceId)} · ${formatNumber(amount)} đ`;
   }
 
   state.transactions.unshift(tx);
@@ -345,7 +348,7 @@ function updateTodayPill() {
       else if (tx.type === 'expense') net -= tx.amount;
     }
   }
-  els.todayNet.textContent = formatCompactVND(net);
+  els.todayNet.textContent = formatCompact(net);
 }
 
 // History View
@@ -355,12 +358,12 @@ function formatDateLabel(dateStr) {
   yd.setDate(yd.getDate() - 1);
   const yesterday = `${yd.getFullYear()}-${String(yd.getMonth() + 1).padStart(2, '0')}-${String(yd.getDate()).padStart(2, '0')}`;
 
-  if (dateStr === today) return 'Hôm nay';
-  if (dateStr === yesterday) return 'Hôm qua';
+  if (dateStr === today) return 'Today';
+  if (dateStr === yesterday) return 'Yesterday';
 
   const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
-  return dt.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+  return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function renderHistory() {
@@ -383,7 +386,7 @@ function renderHistory() {
       if (tx.type === 'transfer') {
         const fromName = getSourceName(tx.fromSourceId).toLowerCase();
         const toName = getSourceName(tx.toSourceId).toLowerCase();
-        return noteMatch || amtMatch || fromName.includes(q) || toName.includes(q) || 'chuyển'.includes(q);
+        return noteMatch || amtMatch || fromName.includes(q) || toName.includes(q) || 'transfer'.includes(q);
       }
       const cat = getCategory(tx.type, tx.categoryId);
       const srcName = getSourceName(tx.sourceId || 'cash').toLowerCase();
@@ -392,7 +395,7 @@ function renderHistory() {
     .sort((a, b) => b.date.localeCompare(a.date));
 
   if (filtered.length === 0) {
-    els.historyList.innerHTML = '<div class="empty-state">Chưa có giao dịch nào phù hợp.</div>';
+    els.historyList.innerHTML = '<div class="empty-state">No matching transactions.</div>';
     return;
   }
 
@@ -413,7 +416,7 @@ function renderHistory() {
       <div>
         <div class="day-group-header">
           <span>${group.label}</span>
-          <span>${formatCompactVND(group.net)}</span>
+          <span>${formatCompact(group.net)}</span>
         </div>
         <div style="display:flex;flex-direction:column;gap:7px;">
           ${group.items
@@ -425,11 +428,11 @@ function renderHistory() {
                     <div class="tx-icon">⇄</div>
                     <div class="tx-info">
                       <div class="tx-cat">${route}</div>
-                      <div class="tx-meta">Chuyển chéo${tx.note ? ' · ' + escapeHtml(tx.note) : ''}</div>
+                      <div class="tx-meta">Transfer${tx.note ? ' · ' + escapeHtml(tx.note) : ''}</div>
                     </div>
                     <div class="tx-right">
-                      <span class="tx-amt transfer">${formatVND(tx.amount)} đ</span>
-                      <button class="tx-del" data-del-id="${tx.id}" title="Xoá" type="button">✕</button>
+                      <span class="tx-amt transfer">${formatNumber(tx.amount)} đ</span>
+                      <button class="tx-del" data-del-id="${tx.id}" title="Delete" type="button">✕</button>
                     </div>
                   </div>`;
               }
@@ -445,8 +448,8 @@ function renderHistory() {
                     <div class="tx-meta">${srcName}${tx.note ? ' · ' + escapeHtml(tx.note) : ''}</div>
                   </div>
                   <div class="tx-right">
-                    <span class="tx-amt ${tx.type}">${sign}${formatVND(tx.amount)} đ</span>
-                    <button class="tx-del" data-del-id="${tx.id}" title="Xoá" type="button">✕</button>
+                    <span class="tx-amt ${tx.type}">${sign}${formatNumber(tx.amount)} đ</span>
+                    <button class="tx-del" data-del-id="${tx.id}" title="Delete" type="button">✕</button>
                   </div>
                 </div>`;
             })
@@ -462,7 +465,7 @@ function renderStats() {
   const year = state.statDate.getFullYear();
   const month = state.statDate.getMonth();
   const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
-  els.monthTitle.textContent = `Tháng ${month + 1}/${year}`;
+  els.monthTitle.textContent = state.statDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 
   let totalIn = 0;
   let totalOut = 0;
@@ -470,7 +473,6 @@ function renderStats() {
   const balances = new Map(state.sources.map(s => [s.id, 0]));
 
   for (const tx of state.transactions) {
-    // All-time balance per source
     if (tx.type === 'income') {
       const sid = tx.sourceId || 'cash';
       balances.set(sid, (balances.get(sid) || 0) + tx.amount);
@@ -482,7 +484,6 @@ function renderStats() {
       balances.set(tx.toSourceId, (balances.get(tx.toSourceId) || 0) + tx.amount);
     }
 
-    // Monthly totals
     if (!tx.date.startsWith(monthPrefix)) continue;
     if (tx.type === 'income') {
       totalIn += tx.amount;
@@ -492,18 +493,17 @@ function renderStats() {
     }
   }
 
-  els.statIncome.textContent = `${formatVND(totalIn)} đ`;
-  els.statExpense.textContent = `${formatVND(totalOut)} đ`;
+  els.statIncome.textContent = `${formatNumber(totalIn)} đ`;
+  els.statExpense.textContent = `${formatNumber(totalOut)} đ`;
   const balance = totalIn - totalOut;
-  els.statBalance.textContent = `${balance < 0 ? '−' : ''}${formatVND(Math.abs(balance))} đ`;
+  els.statBalance.textContent = `${balance < 0 ? '−' : ''}${formatNumber(Math.abs(balance))} đ`;
 
-  // Source balances
   let totalAssets = 0;
   els.sourceBalancesList.innerHTML = state.sources
     .map(s => {
       const bal = balances.get(s.id) || 0;
       totalAssets += bal;
-      const formatted = `${bal < 0 ? '−' : ''}${formatVND(Math.abs(bal))} đ`;
+      const formatted = `${bal < 0 ? '−' : ''}${formatNumber(Math.abs(bal))} đ`;
       return `
         <div class="source-bal-row">
           <span>${escapeHtml(s.name)}</span>
@@ -511,10 +511,10 @@ function renderStats() {
         </div>`;
     })
     .join('');
-  els.totalAssetsLabel.textContent = `${totalAssets < 0 ? '−' : ''}${formatVND(Math.abs(totalAssets))} đ`;
+  els.totalAssetsLabel.textContent = `${totalAssets < 0 ? '−' : ''}${formatNumber(Math.abs(totalAssets))} đ`;
 
   if (byCat.size === 0) {
-    els.categoryBreakdown.innerHTML = '<div class="empty-state" style="padding:14px 0;">Chưa có khoản chi trong tháng này.</div>';
+    els.categoryBreakdown.innerHTML = '<div class="empty-state" style="padding:14px 0;">No expenses this month.</div>';
     return;
   }
 
@@ -527,7 +527,7 @@ function renderStats() {
         <div class="bar-item">
           <div class="bar-top">
             <span>${cat.icon} ${cat.name}</span>
-            <span>${formatVND(amt)} đ (${pct}%)</span>
+            <span>${formatNumber(amt)} đ (${pct}%)</span>
           </div>
           <div class="bar-track">
             <div class="bar-fill" style="width:${pct}%"></div>
@@ -563,11 +563,11 @@ function downloadFile(filename, content, mime) {
 }
 
 function exportCSV() {
-  const header = 'Ngày,Loại,Danh mục,Nguồn tiền,Số tiền (VND),Ghi chú\n';
+  const header = 'Date,Type,Category,Source,Amount (VND),Note\n';
   const rows = state.transactions
     .map(tx => {
-      const typeLabel = tx.type === 'expense' ? 'Chi' : tx.type === 'income' ? 'Thu' : 'Chuyển chéo';
-      const cat = tx.type === 'transfer' ? 'Chuyển tiền' : getCategory(tx.type, tx.categoryId).name;
+      const typeLabel = tx.type === 'expense' ? 'Expense' : tx.type === 'income' ? 'Income' : 'Transfer';
+      const cat = tx.type === 'transfer' ? 'Transfer' : getCategory(tx.type, tx.categoryId).name;
       const src =
         tx.type === 'transfer'
           ? `${getSourceName(tx.fromSourceId)} -> ${getSourceName(tx.toSourceId)}`
@@ -576,17 +576,17 @@ function exportCSV() {
       return `"${tx.date}","${typeLabel}","${cat}","${src}",${tx.amount},${note}`;
     })
     .join('\n');
-  downloadFile(`thu-chi-${getTodayISO()}.csv`, '\uFEFF' + header + rows, 'text/csv;charset=utf-8;');
-  showToast('Đã xuất file CSV');
+  downloadFile(`ledger-${getTodayISO()}.csv`, '\uFEFF' + header + rows, 'text/csv;charset=utf-8;');
+  showToast('Exported CSV');
 }
 
 function exportJSON() {
   downloadFile(
-    `thu-chi-backup-${getTodayISO()}.json`,
+    `ledger-backup-${getTodayISO()}.json`,
     JSON.stringify({ transactions: state.transactions, sources: state.sources }, null, 2),
     'application/json'
   );
-  showToast('Đã tải bản sao lưu JSON');
+  showToast('Downloaded JSON backup');
 }
 
 // URL Shortcuts (?type=income|expense|transfer&amount=50000&note=...)
@@ -733,7 +733,7 @@ els.historyList.addEventListener('click', e => {
   saveTransactions();
   updateTodayPill();
   renderHistory();
-  showToast('Đã xoá giao dịch', () => {
+  showToast('Deleted transaction', () => {
     state.transactions.splice(idx, 0, removed);
     saveTransactions();
     updateTodayPill();
@@ -761,7 +761,7 @@ els.addSourceForm.addEventListener('submit', e => {
   els.newSourceInput.value = '';
   renderSourcesUI();
   renderStats();
-  showToast(`Đã thêm nguồn "${name}"`);
+  showToast(`Added source "${name}"`);
 });
 
 els.exportCsvBtn.addEventListener('click', exportCSV);
@@ -784,9 +784,9 @@ els.importJsonInput.addEventListener('change', async e => {
     saveTransactions();
     updateTodayPill();
     renderStats();
-    showToast(`Đã khôi phục ${txs.length} giao dịch`);
+    showToast(`Restored ${txs.length} transactions`);
   } catch {
-    showToast('File JSON không hợp lệ');
+    showToast('Invalid JSON file');
   } finally {
     e.target.value = '';
   }

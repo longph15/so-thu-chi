@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quick-expense-v3';
+const CACHE_NAME = 'quick-expense-v4';
 const ASSETS = [
   './',
   './index.html',
